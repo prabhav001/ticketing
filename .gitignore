@@ -1,0 +1,26 @@
+# Gradle / Java
+.gradle/
+build/
+out/
+*.class
+!gradle/wrapper/gradle-wrapper.jar
+
+# Node
+node_modules/
+web/dist/
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editors / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Load test output
+loadtest/results/

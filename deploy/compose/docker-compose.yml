@@ -1,0 +1,84 @@
+name: ticketing
+
+x-app-env: &app-env
+  DATABASE_URL: jdbc:postgresql://postgres:5432/ticketing
+  DATABASE_USER: ticketing
+  DATABASE_PASSWORD: ticketing
+  REDIS_HOST: redis
+  KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ticketing
+      POSTGRES_PASSWORD: ticketing
+      POSTGRES_DB: ticketing
+    ports: ["5432:5432"]
+    volumes: [pg-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ticketing"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  redpanda:
+    image: redpandadata/redpanda:latest
+    command:
+      - redpanda start
+      - --smp 1
+      - --overprovisioned
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://localhost:19092
+      - --mode dev-container
+    ports: ["19092:19092"]
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 5s
+      retries: 20
+
+  redpanda-console:
+    image: redpandadata/console:latest
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+    ports: ["8081:8080"]
+    depends_on:
+      redpanda: { condition: service_healthy }
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025", "1025:1025"]
+
+  # Three replicas from day 1 so concurrency bugs show up locally.
+  app:
+    build: { context: ../../backend }
+    environment: *app-env
+    deploy:
+      replicas: 3
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      redpanda: { condition: service_healthy }
+
+  lb:
+    image: nginx:1.27-alpine
+    volumes: [./nginx-lb.conf:/etc/nginx/conf.d/default.conf:ro]
+    ports: ["8080:8080"]
+    depends_on: [app]
+
+  web:
+    build: { context: ../../web }
+    ports: ["5173:8080"]
+    depends_on: [lb]
+
+  # payment-gateway-mock is added in Phase 5.
+
+volumes:
+  pg-data:

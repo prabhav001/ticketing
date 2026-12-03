@@ -1,0 +1,25 @@
+# Base values. Environment-specific values live in the gitops repo:
+# apps/ticketing/envs/<env>/values.yaml. Templates are added in Phase 9.
+
+image:
+  registry: ghcr.io/prabhav001
+  tag: ""   # git SHA per environment; never "latest"
+
+app:
+  replicas: 3
+  maxReplicas: 6
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { memory: 1Gi }
+
+paymentGatewayMock:
+  enabled: true
+  failureRate: "0.1"
+
+web:
+  replicas: 1
+
+ingress:
+  className: traefik
+  host: ""
+  tls: true
