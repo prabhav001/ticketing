@@ -18,7 +18,7 @@ repositories {
     mavenCentral()
 }
 
-val modulithVersion = "2.1.3"
+val modulithVersion = "2.2.0"
 
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
