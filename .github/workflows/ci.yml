@@ -30,12 +30,12 @@ jobs:
       # Unit, Modulith verification and Testcontainers integration tests
       # (the GitHub runner provides Docker).
       - run: gradle build --no-daemon
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: test-reports
           path: backend/build/reports/tests/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: success()
         with:
           name: module-docs
