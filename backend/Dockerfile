@@ -7,7 +7,7 @@ COPY src ./src
 RUN gradle bootJar --no-daemon -x test \
  && java -Djarmode=tools -jar build/libs/ticketing-*.jar extract --layers --launcher --destination /extracted
 
-FROM eclipse-temurin:21-jre AS runtime
+FROM eclipse-temurin:24-jre AS runtime
 LABEL org.opencontainers.image.source="https://github.com/prabhav001/ticketing"
 RUN useradd --uid 10001 --create-home app
 WORKDIR /app
